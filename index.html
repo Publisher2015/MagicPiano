@@ -49,7 +49,12 @@ h2{font-size:18px;margin:0 0 5px}
 .stat{background:#211e3d;border:1px solid #39325f;border-radius:11px;padding:8px 11px;text-align:center;min-width:65px}
 .stat b{display:block;font-size:18px}
 .stat small{font-size:9px;color:var(--muted)}
-.stage{position:relative;height:490px;overflow:hidden;border-radius:17px;border:1px solid #494071;background:radial-gradient(ellipse at 50% 0,#30245d,#100f21 70%);touch-action:pan-y}
+.stage{
+ position:relative;height:490px;overflow:hidden;border-radius:17px;
+ border:1px solid #494071;
+ background:radial-gradient(ellipse at 50% 0,#30245d,#100f21 70%);
+ touch-action:none;
+}
 .lane{position:absolute;top:0;bottom:0;width:25%;border-right:1px solid #8378bd28;pointer-events:none}
 .hitline{position:absolute;left:0;right:0;bottom:91px;height:3px;background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),transparent);box-shadow:0 0 18px var(--cyan);z-index:1;pointer-events:none}
 .tile{
@@ -59,10 +64,12 @@ h2{font-size:18px;margin:0 0 5px}
  box-shadow:0 0 19px #7b9eff99,inset 0 1px #fff9;
  display:grid;place-items:center;color:white;
  font-weight:850;font-size:15px;z-index:2;
- user-select:none;touch-action:none;cursor:pointer;
+ user-select:none;-webkit-user-select:none;
+ touch-action:none;cursor:pointer;
+ transition:background .12s,box-shadow .12s;
 }
 .tile.long{
- height:auto;min-height:58px;
+ height:auto;min-height:75px;
  border-radius:12px;
  background:linear-gradient(180deg,#8deaff,#7562ed 65%,#a56bff);
  border:1px solid #dcfaff;
@@ -73,10 +80,19 @@ h2{font-size:18px;margin:0 0 5px}
  height:12px;background:linear-gradient(90deg,#62e8ff,#b88cff);
  filter:blur(5px);opacity:.7;
 }
-.tile .note-label{position:relative;z-index:2}
-.tile.holding{filter:brightness(1.4);border-color:white;box-shadow:0 0 28px var(--cyan)}
-.tile.hit{opacity:.25;filter:brightness(1.4)}
-.tile.miss{background:#e85d9b}
+.tile .note-label{position:relative;z-index:2;pointer-events:none}
+.tile.holding{
+ background:linear-gradient(145deg,#ffaaaa,#ff303f 55%,#c40042);
+ border:2px solid #fff;
+ box-shadow:0 0 30px #ff244f,0 0 55px #ff244f99;
+}
+.tile.hit{
+ background:linear-gradient(145deg,#ffb0b0,#ff263f 55%,#c50042);
+ border:2px solid white;
+ box-shadow:0 0 28px #ff244f;
+ opacity:1;
+}
+.tile.miss{background:#e85d9b;opacity:.45}
 .lanehit{position:absolute;bottom:0;height:91px;width:25%;border-radius:0;background:linear-gradient(#30284d,#201c39);box-shadow:none;border-top:1px solid #6b629a66;padding:0;font-size:17px;z-index:3;pointer-events:none}
 .lanehit span{display:block;font-size:10px;color:#aaa4ca;font-weight:500}
 .overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:20px;background:#0b0a19d9;backdrop-filter:blur(5px)}
@@ -138,11 +154,11 @@ h2{font-size:18px;margin:0 0 5px}
 
  <hr class="divider">
  <h2>How to play</h2>
- <p class="sub">Tap short tiles once. For long glowing tiles, press and hold until the entire tile has passed the line.</p>
+ <p class="sub">Tap short tiles once. Press and hold long red tiles until they finish rising.</p>
  <p class="smallnote">
-  ✦ Normal tile: one tap<br>
-  ✦ Long tile: hold continuously<br>
-  ✦ Release a long tile too early and it counts as a miss.
+  ✦ Short tile: tap once<br>
+  ✦ Long tile: press and hold<br>
+  ✦ Keep holding until the long tile finishes rising.
  </p>
 </section>
 
@@ -198,13 +214,14 @@ let score=0,combo=0,hits=0,misses=0;
 let pointerId=null,heldTile=null;
 
 const TRAVEL=1.8;
-const HIT_WINDOW=0.38;
-const HOLD_TOLERANCE=0.16;
+const HIT_WINDOW=0.65;
 const LANES=[0,2,4,7];
 const NAMES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
 
 function status(s){$("status").textContent=s}
-function timeString(s){return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
+function timeString(s){
+ return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+}
 
 async function getAudio(){
  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
@@ -295,7 +312,6 @@ $("analyse").onclick=async()=>{
 
   if(!notes.length)throw new Error("No clear notes found. Try another song.");
 
-  // Estimate note lengths from the time until the next detected note.
   notes.forEach((n,i)=>{
    const next=notes[i+1];
    const gap=next?next.time-n.time:0.45;
@@ -335,7 +351,9 @@ async function analyseMusic(buf){
 
   const start=n*hop;
   let rms=0;
-  for(let i=0;i<frame;i+=4){const v=ch[start+i]||0;rms+=v*v}
+  for(let i=0;i<frame;i+=4){
+   const v=ch[start+i]||0;rms+=v*v;
+  }
   rms=Math.sqrt(rms/(frame/4));
   if(rms<0.012)continue;
 
@@ -411,6 +429,7 @@ $("start").onclick=async()=>{
 
 function loop(){
  if(!running)return;
+
  const elapsed=ctx.currentTime-startAt;
  const stage=$("stage");
  const h=stage.clientHeight;
@@ -425,7 +444,12 @@ function loop(){
    el.className="tile"+(n.long?" long":"");
    el.innerHTML=`<span class="note-label">${n.label}</span>`;
    el.style.left=`calc(${n.lane*25}% + 6px)`;
-   if(n.long)el.style.height=Math.max(65,n.duration*pixelsPerSecond)+"px";
+
+   if(n.long){
+    const tileHeight=Math.min(170,Math.max(75,n.duration*pixelsPerSecond*.45));
+    el.style.height=tileHeight+"px";
+   }
+
    stage.appendChild(el);
    active.push({n,el,judged:false,holding:false,completed:false});
   }
@@ -433,46 +457,71 @@ function loop(){
 
  for(const t of active){
   if(t.judged)continue;
+
   const delta=t.n.time-elapsed;
-  const headY=hitLine-delta*pixelsPerSecond;
-  const height=t.n.long?Math.max(65,t.n.duration*pixelsPerSecond):58;
-  t.el.style.top=(headY-height+29)+"px";
+  const height=t.n.long?
+   Math.min(170,Math.max(75,t.n.duration*pixelsPerSecond*.45)):58;
 
   if(t.holding){
+   // The long tile travels upwards while the finger stays down.
+   const heldProgress=Math.max(0,elapsed-t.n.time);
+   const rise=heldProgress*pixelsPerSecond;
+   t.el.style.top=(hitLine-height+29-rise)+"px";
+
    const endTime=t.n.time+t.n.duration;
+
    if(elapsed>=endTime){
     t.completed=true;
     t.judged=true;
+    t.holding=false;
+    t.el.classList.remove("holding");
+    t.el.classList.add("hit");
+
+    if(heldTile===t){
+     heldTile=null;
+     pointerId=null;
+    }
+
     score+=Math.round(t.n.duration*100)+100;
     hits++;
     combo++;
-    t.el.classList.add("hit");
     updateStats();
-    setTimeout(()=>t.el.remove(),100);
+    setTimeout(()=>t.el.remove(),250);
    }
-  }else if(delta < -HIT_WINDOW){
-   t.judged=true;
-   misses++;
-   combo=0;
-   t.el.classList.add("miss");
-   setTimeout(()=>t.el.remove(),130);
-   updateStats();
+  }else{
+   const headY=hitLine-delta*pixelsPerSecond;
+   t.el.style.top=(headY-height+29)+"px";
+
+   if(delta < -HIT_WINDOW){
+    t.judged=true;
+    misses++;
+    combo=0;
+    t.el.classList.add("miss");
+    setTimeout(()=>t.el.remove(),250);
+    updateStats();
+   }
   }
  }
 
  active=active.filter(t=>!t.judged);
+
  if(elapsed>buffer.duration+TRAVEL+1){
   finishGame();
   return;
  }
+
  raf=requestAnimationFrame(loop);
 }
 
 function releaseHold(countMiss=true){
  if(!heldTile)return;
+
  const t=heldTile;
  heldTile=null;
  pointerId=null;
+
+ if(t.judged)return;
+
  t.holding=false;
  t.el.classList.remove("holding");
 
@@ -481,12 +530,14 @@ function releaseHold(countMiss=true){
   misses++;
   combo=0;
   t.el.classList.add("miss");
+  setTimeout(()=>t.el.remove(),250);
   updateStats();
  }
 }
 
 const stage=$("stage");
 
+// One finger press starts a tile. No double-click required.
 stage.addEventListener("pointerdown",e=>{
  const el=e.target.closest(".tile");
  if(!el||!running)return;
@@ -499,22 +550,29 @@ stage.addEventListener("pointerdown",e=>{
  const elapsed=ctx.currentTime-startAt;
  const delta=t.n.time-elapsed;
 
- // A generous timing window means one tap is enough.
+ // More forgiving timing for touchscreen taps.
  if(Math.abs(delta)>HIT_WINDOW)return;
 
  if(t.n.long){
+  if(heldTile)return;
+
   t.holding=true;
   heldTile=t;
   pointerId=e.pointerId;
+
   el.classList.add("holding");
-  stage.setPointerCapture(e.pointerId);
+
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
  }else{
   t.judged=true;
   hits++;
   combo++;
-  score+=Math.abs(delta)<0.09?100:Math.abs(delta)<0.20?70:40;
+
+  score+=Math.abs(delta)<0.12?100:
+         Math.abs(delta)<0.30?70:40;
+
   el.classList.add("hit");
-  setTimeout(()=>el.remove(),100);
+  setTimeout(()=>el.remove(),250);
   updateStats();
  }
 });
@@ -526,14 +584,24 @@ stage.addEventListener("pointerup",e=>{
 });
 
 stage.addEventListener("pointercancel",e=>{
- if(heldTile&&e.pointerId===pointerId)releaseHold(true);
+ if(heldTile&&e.pointerId===pointerId){
+  releaseHold(true);
+ }
+});
+
+stage.addEventListener("lostpointercapture",e=>{
+ if(heldTile&&e.pointerId===pointerId){
+  releaseHold(true);
+ }
 });
 
 function finishGame(){
  stopGame();
  clearTiles();
+
  $("overlay").classList.remove("hidden");
  $("overlay").innerHTML=`<div class="overlaybox"><div class="big">🏆</div><h3>Song complete!</h3><p>Score: <b>${score}</b><br>Accuracy: <b>${$("accuracy").textContent}</b></p></div>`;
+
  status("Song complete! Great playing.");
 }
 
@@ -543,8 +611,10 @@ $("reset").onclick=()=>{
  clearTiles();
  notes.forEach(n=>n.spawned=false);
  resetStats();
+
  $("overlay").classList.remove("hidden");
  $("overlay").innerHTML=`<div class="overlaybox"><div class="big">✨</div><h3>Ready when you are</h3><p>Press Start game to play again.</p></div>`;
+
  status(buffer?"Ready to play again.":"Choose a song to begin.");
 };
 
