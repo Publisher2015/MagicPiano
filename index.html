@@ -1,2 +1,145 @@
-doctype.html
-website contents coming soon
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090817">
+<title>Magic Piano — Test Edition</title>
+<style>
+:root{color-scheme:dark;--bg:#090817;--panel:#15132a;--panel2:#1c1937;--line:#302b55;--cyan:#62e8ff;--violet:#a88bff;--pink:#ff83d0;--muted:#a7a2c5;--white:#f7f5ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29205a 0,transparent 52%),var(--bg);color:var(--white);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;color:var(--white);font-weight:700;border-radius:14px;padding:12px 17px;background:linear-gradient(110deg,#6d55db,#3e8dd8);box-shadow:0 7px 24px #6454d333}button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1120px;margin:auto;padding:22px 20px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:25px;background:linear-gradient(140deg,#7b5be8,#27bddb);box-shadow:0 0 30px #8d75ff55}.brand h1{font-size:21px;line-height:1.1;margin:0;letter-spacing:.3px}.brand small{color:var(--muted)}.pill{border:1px solid #4b4277;border-radius:99px;padding:7px 12px;color:#c8c0ff;font-size:12px;white-space:nowrap}
+h2{font-size:18px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 17px;font-size:13px}.layout{display:grid;grid-template-columns:340px 1fr;gap:18px}.panel{background:linear-gradient(160deg,#191631ed,#100f20f2);border:1px solid var(--line);border-radius:22px;padding:19px;box-shadow:0 18px 50px #0003}.upload{border:1.5px dashed #5a4f91;border-radius:17px;padding:20px 14px;text-align:center;background:#17142b;transition:.2s}.upload:focus-within,.upload:hover{border-color:var(--cyan);background:#1b1a36}.upload .music{font-size:34px;margin-bottom:7px}.upload strong{display:block}.upload p{font-size:12px;color:var(--muted);margin:5px 0 13px}.upload input{max-width:100%;font-size:12px;color:var(--muted)}.song{display:flex;align-items:center;gap:11px;margin-top:15px;padding:12px;background:#201d3b;border-radius:14px;min-width:0}.cover{width:43px;height:43px;flex:none;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#5744a5,#176b86);font-size:21px}.songinfo{min-width:0;flex:1}.songinfo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.songinfo small{color:var(--muted);font-size:11px}.status{font-size:12px;color:var(--cyan);margin-top:13px;min-height:18px}.progress{height:6px;background:#2b2749;border-radius:99px;overflow:hidden;margin-top:8px}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .2s}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.secondary{background:#282448;box-shadow:none;border:1px solid #45406c}.smallnote{font-size:11px;color:var(--muted);margin:14px 0 0}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.stats{display:flex;gap:8px}.stat{background:#201d3b;border:1px solid #38325f;border-radius:12px;padding:8px 12px;text-align:center;min-width:74px}.stat b{display:block;font-size:18px}.stat small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.stage{position:relative;height:480px;max-height:58vh;min-height:330px;overflow:hidden;border-radius:18px;border:1px solid #38325f;background:radial-gradient(ellipse at 50% 0,#282050,#111024 65%);touch-action:manipulation}
+.stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#6d63a02a calc(25% - 1px),#6d63a02a 25%);pointer-events:none}
+.lane{position:absolute;top:0;bottom:0;width:25%;border-right:1px solid #655b9633}.lane:last-of-type{border:0}.hitline{position:absolute;bottom:72px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),transparent);box-shadow:0 0 16px var(--cyan)}
+.tile{position:absolute;width:calc(25% - 12px);height:68px;border-radius:12px;border:1px solid #c7faffaa;background:linear-gradient(145deg,#6bcbff,#7664ee 65%,#bd72ff);box-shadow:0 0 18px #7b9eff99,inset 0 1px #ffffffaa;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 4px #302060;z-index:2;user-select:none}
+.tile.hit{opacity:.15;transform:scale(.9)}.tile.miss{background:#e85d9b;box-shadow:0 0 20px #ff65b5}
+.lanehit{position:absolute;bottom:0;height:72px;width:25%;border:0;border-radius:0;background:linear-gradient(180deg,#292448,#211d3c);box-shadow:none;border-top:1px solid #6b629a66;padding:0;color:#c6c0ef;font-size:19px;z-index:3}.lanehit:active{background:#494076}.lanehit span{font-size:10px;display:block;color:#8f88b8;font-weight:500}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:#0b0a19a8;backdrop-filter:blur(4px)}.overlay.hidden{display:none}.overlaybox{max-width:340px}.overlaybox .big{font-size:42px}.overlaybox h3{margin:8px 0}.overlaybox p{color:#c0badc;font-size:13px}
+.gamebuttons{display:flex;gap:9px;justify-content:center;margin-top:14px}.footer{color:#797394;font-size:11px;text-align:center;margin-top:18px}
+@media(max-width:760px){.wrap{padding:15px 12px 28px}.layout{grid-template-columns:1fr}.top{margin-bottom:16px}.panel{padding:15px}.stage{height:430px;max-height:55vh}.gamehead{align-items:flex-start;flex-direction:column}.stats{width:100%}.stat{flex:1}.pill{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">♫</div><div><h1>MAGIC PIANO</h1><small>Make your music playable</small></div></div><div class="pill">✦ TEST EDITION</div></header>
+<div class="layout">
+<section class="panel">
+<h2>Your song</h2><p class="sub">Import a song saved from Suno to get started.</p>
+<div class="upload"><div class="music">🎼</div><strong>Choose your music</strong><p>MP3, WAV, M4A or OGG · processed on this device</p><input id="file" type="file" accept="audio/*"></div>
+<div class="song" id="songCard" style="display:none"><div class="cover">♫</div><div class="songinfo"><b id="songName">No song selected</b><small id="songMeta">Ready to analyse</small></div></div>
+<div class="controls"><button id="analyse" disabled>✧ Analyse song</button><button class="secondary" id="playSong" disabled>▶ Preview</button></div>
+<div class="status" id="status">Choose an audio file to begin.</div><div class="progress"><span id="progress"></span></div>
+<p class="smallnote">Tip: Download your Suno song to your tablet first, then select it here. Your audio isn't uploaded to a server.</p>
+<hr style="border:0;border-top:1px solid #302b55;margin:20px 0">
+<h2>How it works</h2><p class="sub">The test version scans the strongest musical pitch in short slices of your song and turns detected notes into tiles. Busy mixes can be tricky, so this is our first prototype.</p>
+</section>
+<section class="panel">
+<div class="gamehead"><div><h2>Play your song</h2><p class="sub" style="margin:3px 0 0">Tap a glowing tile when it reaches the line.</p></div><div class="stats"><div class="stat"><b id="score">0</b><small>Score</small></div><div class="stat"><b id="combo">0</b><small>Combo</small></div><div class="stat"><b id="accuracy">—</b><small>Accuracy</small></div></div></div>
+<div class="stage" id="stage">
+<div class="lane" style="left:0"></div><div class="lane" style="left:25%"></div><div class="lane" style="left:50%"></div><div class="lane" style="left:75%"></div>
+<div class="hitline"></div>
+<div class="overlay" id="overlay"><div class="overlaybox"><div class="big">✨</div><h3>Your stage is waiting</h3><p>Import a song and analyse it. Your automatically generated notes will appear here.</p></div></div>
+<button class="lanehit" data-lane="0" style="left:0">C<span>LANE 1</span></button><button class="lanehit" data-lane="1" style="left:25%">D<span>LANE 2</span></button><button class="lanehit" data-lane="2" style="left:50%">E<span>LANE 3</span></button><button class="lanehit" data-lane="3" style="left:75%">G<span>LANE 4</span></button>
+</div>
+<div class="gamebuttons"><button id="start" disabled>▶ Start game</button><button class="secondary" id="reset">↻ Reset</button></div>
+</section>
+</div>
+<div class="footer">MAGIC PIANO · A little music magic, made by you</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let file=null, audioBuffer=null, audioCtx=null, source=null, notes=[], active=[], running=false, startAt=0, offset=0, raf=0, score=0,combo=0,hit=0,miss=0,lastFrame=0;
+const travel=1.65, hitY=0.79;
+const laneNames=['C','D','E','G'];
+function setStatus(t){$('status').textContent=t}
+function fmtTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+$('file').addEventListener('change',async e=>{
+ file=e.target.files[0]; if(!file)return;
+ stopGame(); audioBuffer=null; notes=[]; active=[];$('songCard').style.display='flex';$('songName').textContent=file.name;$('songMeta').textContent=(file.size/1048576).toFixed(1)+' MB · selected';
+ $('analyse').disabled=false;$('playSong').disabled=true;$('start').disabled=true;$('progress').style.width='0%';$('overlay').classList.remove('hidden');$('overlay').innerHTML='<div class="overlaybox"><div class="big">🎵</div><h3>Ready to listen?</h3><p>Press Analyse song to find the notes.</p></div>';setStatus('Song selected. Ready to analyse.');
+});
+async function getContext(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')await audioCtx.resume();return audioCtx}
+$('analyse').onclick=async()=>{
+ if(!file)return;
+ $('analyse').disabled=true;setStatus('Loading audio…');
+ try{
+  const ctx=await getContext(), data=await file.arrayBuffer();audioBuffer=await ctx.decodeAudioData(data.slice(0));
+  setStatus('Listening for musical notes…');notes=await analyseBuffer(audioBuffer);
+  if(!notes.length)throw new Error('I could not find clear notes in this recording. Try a song with a stronger melody.');
+  $('songMeta').textContent=fmtTime(audioBuffer.duration)+' · '+notes.length+' notes detected';
+  $('playSong').disabled=false;$('start').disabled=false;$('progress').style.width='100%';
+  $('overlay').classList.remove('hidden');$('overlay').innerHTML='<div class="overlaybox"><div class="big">✨</div><h3>Your tiles are ready!</h3><p>'+notes.length+' notes detected. Press Start game when you are ready.</p></div>';
+  setStatus('Analysis complete! '+notes.length+' notes generated.');
+ }catch(err){setStatus(err.message||'Could not analyse this file.');$('progress').style.width='0%'}
+ $('analyse').disabled=false;
+};
+async function analyseBuffer(buf){
+ const channel=buf.getChannelData(0), sr=buf.sampleRate, frame=4096, hop=2048, result=[];
+ const total=Math.max(1,Math.floor((channel.length-frame)/hop));
+ // Downsampled autocorrelation estimates the strongest fundamental pitch.
+ for(let n=0;n<total;n++){
+  if(n%Math.max(1,Math.floor(total/80))===0){$('progress').style.width=Math.round(n/total*100)+'%';await new Promise(r=>setTimeout(r,0))}
+  const start=n*hop;let rms=0;for(let i=0;i<frame;i+=4){const v=channel[start+i]||0;rms+=v*v}rms=Math.sqrt(rms/(frame/4));
+  if(rms<0.012)continue;
+  const minLag=Math.floor(sr/900),maxLag=Math.min(Math.floor(sr/75),frame/2);let bestLag=-1,best=-1;
+  for(let lag=minLag;lag<=maxLag;lag+=1){let corr=0,norm=0;for(let i=0;i<frame-lag;i+=4){const a=channel[start+i]||0,b=channel[start+i+lag]||0;corr+=a*b;norm+=(a*a+b*b)/2}const val=norm?corr/norm:0;if(val>best){best=val;bestLag=lag}}
+  if(bestLag<0||best<0.62)continue;
+  const freq=sr/bestLag;if(freq<75||freq>900)continue;
+  const midi=Math.round(69+12*Math.log2(freq/440));const time=(start+frame/2)/sr;
+  const prev=result[result.length-1];
+  if(prev&&prev.midi===midi&&time-prev.time<0.42)continue;
+  // Four simple playable lanes; pitch classes are grouped into the four lanes.
+  const lane=((midi%12)+12)%12;
+  const laneIndex=lane<3?0:lane<6?1:lane<9?2:3;
+  result.push({time,midi,lane:laneIndex,label:noteName(midi)});
+ }
+ // Limit overly dense detections and merge near-identical repeated frames.
+ const clean=[];for(const n of result){if(!clean.length||n.time-clean[clean.length-1].time>0.105)clean.push(n)}
+ return clean;
+}
+function noteName(m){return ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((m%12)+12)%12]}
+function clearTiles(){active.forEach(x=>x.el.remove());active=[]}
+function resetStats(){score=combo=hit=miss=0;updateStats()}
+function updateStats(){$('score').textContent=score;$('combo').textContent=combo;$('accuracy').textContent=(hit+miss)?Math.round(hit/(hit+miss)*100)+'%':'—'}
+function stopGame(){running=false;cancelAnimationFrame(raf);if(source){try{source.stop()}catch(e){}source=null}}
+$('playSong').onclick=async()=>{if(!audioBuffer)return;const ctx=await getContext();const s=ctx.createBufferSource();s.buffer=audioBuffer;s.connect(ctx.destination);s.start();};
+$('start').onclick=async()=>{
+ if(!audioBuffer||!notes.length)return;stopGame();clearTiles();resetStats();const ctx=await getContext();
+ source=ctx.createBufferSource();source.buffer=audioBuffer;source.connect(ctx.destination);source.start();
+ startAt=ctx.currentTime;offset=0;running=true;$('overlay').classList.add('hidden');lastFrame=0;raf=requestAnimationFrame(loop);
+};
+function loop(){
+ if(!running)return;const ctx=audioCtx,elapsed=ctx.currentTime-startAt;
+ const stage=$('stage'),h=stage.clientHeight,hitLine=h-72-34;
+ for(let i=0;i<notes.length;i++){
+  const n=notes[i];if(n.spawned)continue;
+  if(n.time-elapsed<=travel){n.spawned=true;const el=document.createElement('div');el.className='tile';el.textContent=n.label;el.style.left=`calc(${n.lane*25}% + 6px)`;stage.appendChild(el);active.push({n,el,hit:false});}
+ }
+ active.forEach(t=>{
+  if(t.hit)return;const delta=t.n.time-elapsed;const y=hitLine-delta*(h/travel);
+  t.el.style.top=Math.max(-75,Math.min(h-65,y))+'px';
+  if(delta < -0.34){t.el.classList.add('miss');t.hit=true;miss++;combo=0;setTimeout(()=>t.el.remove(),150);updateStats()}
+ });
+ active=active.filter(t=>!t.hit);
+ if(elapsed>audioBuffer.duration+travel){finishGame();return}
+ raf=requestAnimationFrame(loop);
+}
+function tapLane(lane){
+ if(!running)return;const elapsed=audioCtx.currentTime-startAt;
+ let best=null,bestDelta=Infinity;
+ for(const t of active){if(t.hit||t.n.lane!==lane)continue;const d=Math.abs(t.n.time-elapsed);if(d<bestDelta){best=t;bestDelta=d}}
+ if(!best||bestDelta>0.32){combo=0;updateStats();return}
+ best.hit=true;best.el.classList.add('hit');const points=bestDelta<0.09?100:bestDelta<0.18?70:40;score+=points;combo++;hit++;updateStats();setTimeout(()=>best.el.remove(),100);
+}
+document.querySelectorAll('.lanehit').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tapLane(Number(b.dataset.lane))})});
+function finishGame(){stopGame();clearTiles();$('overlay').classList.remove('hidden');$('overlay').innerHTML='<div class="overlaybox"><div class="big">🏆</div><h3>Song complete!</h3><p>You scored <b>'+score+'</b> points with '+(hit+miss)+' notes judged and '+$('accuracy').textContent+' accuracy.</p></div>';setStatus('Finished! Great playing.')}
+$('reset').onclick=()=>{stopGame();clearTiles();notes.forEach(n=>delete n.spawned);resetStats();if(audioBuffer){$('overlay').classList.remove('hidden');$('overlay').innerHTML='<div class="overlaybox"><div class="big">✨</div><h3>Ready when you are</h3><p>Press Start game to play again.</p></div>'}};
+})();
+</script>
+</body>
+</html>
